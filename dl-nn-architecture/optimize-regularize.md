@@ -45,8 +45,9 @@ Provides smooth decay with slow initial reduction, rapid mid-training descent, a
 
 ### 3.3 Gradient Control & Numerical Precision
 
-* **Gradient Norm Clipping (`max_norm`):** Rescales the global gradient tensor $g \leftarrow g \cdot \frac{\tau}{\|g\|_2}$ whenever $\|g\|_2 > \tau$ (where $\tau = \text{max\_norm}$), preserving gradient direction while bounding step magnitude.
-* **Gradient Value Clipping (`clip_value`):** Clamps individual gradient entries element-wise to $[-c, +c]$ (where $c = \text{clip\_value}$).
+
+* **Gradient Norm Clipping (`max_norm`):** Rescales the global gradient tensor $g \leftarrow g \cdot \frac{\tau}{\|g\|_2}$ whenever $\|g\|_2 > \tau$ (where $\tau$ is the `max_norm` threshold), preserving gradient direction while bounding step magnitude.
+* **Gradient Value Clipping (`clip_value`):** Clamps individual gradient entries element-wise to $[-c, +c]$ (where $c$ is the `clip_value` bound).
 * **Gradient Accumulation Steps ($K$):** Accumulates $\nabla_\theta \mathcal{L}$ across $K$ micro-batches of size $B_{\text{micro}}$ prior to invoking `optimizer.step()`, yielding an effective batch size $B_{\text{eff}} = K \cdot B_{\text{micro}}$ under constrained memory.
 * **Numerical Precision Formats:**
   * `FP32` (IEEE 754 Single Precision): 1 sign, 8 exponent, 23 mantissa bits.
