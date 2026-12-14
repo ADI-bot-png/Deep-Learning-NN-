@@ -70,14 +70,21 @@ Regularization constrains effective hypothesis capacity to minimize the generali
 ### 4.2 Stochastic Structural Regularizers
 
 * **Inverted Dropout ($p \in [0, 1)$):** Samples a Bernoulli mask $m_i \sim \text{Bernoulli}(1 - p)$ during training and scales surviving activations by $\frac{1}{1 - p}$, maintaining identical expected activation magnitudes between training and deterministic inference ($p = 0$).
+* 
 * **Spatial Dropout (`Dropout2d`):** Drops entire feature maps/channels independently to prevent spatially correlated activations from bypassing regularization.
+* 
 * **DropConnect ($p$):** Applies Bernoulli masking directly to weight matrix entries $W_{ij}$ rather than layer outputs.
+* 
 * **Stochastic Depth (`DropPath`, $p$):** Drops entire residual branches $f_l(x_l)$ with probability $p$ per sample during training, scaling active branches by $\frac{1}{1-p}$.
+* 
 * **Additive Gaussian Noise ($\sigma$):** Injects isotropic noise $\epsilon \sim \mathcal{N}(0, \sigma^2 I)$ into input features or latent representations during training.
 
 ### 4.3 Target & Trajectory Regularizers
 
 * **Label Smoothing ($\epsilon \in [0, 1)$):** Replaces hard one-hot targets $y_c \in \{0, 1\}$ with soft targets $\tilde{y}_c = (1 - \epsilon)y_c + \frac{\epsilon}{C}$, preventing unbounded logit growth and overconfident probability calibration.
+* 
 * **Early Stopping:** Halts optimization when validation loss fails to improve by at least `min_delta` over `patience` consecutive epochs, restoring checkpoint parameters $\theta^*$ corresponding to optimal validation performance.
+* 
 * **Stochastic Weight Averaging (SWA):** Computes an equal arithmetic average of model weights sampled along the optimization trajectory during the final phase of training, converging to wider, flatter minima in loss space.
+* 
 * **Exponential Moving Average (EMA) of Weights:** Maintains shadow parameters $\theta_{\text{EMA}}^{(t)} = \beta \theta_{\text{EMA}}^{(t-1)} + (1 - \beta)\theta^{(t)}$ (typically $\beta \in [0.99, 0.9999]$) used exclusively at evaluation time.
