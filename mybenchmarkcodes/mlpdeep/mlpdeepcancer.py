@@ -1,6 +1,7 @@
 import pandas as pd
 import torch
 import torch.nn as nn
+from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -62,11 +63,17 @@ for epoch in range(200):
 
 model.eval()
 with torch.no_grad():
-    train_preds = (torch.sigmoid(model(X_train)) >= 0.5).float()
-    test_preds  = (torch.sigmoid(model(X_test)) >= 0.5).float()
+    train_probs = torch.sigmoid(model(X_train))
+    test_probs  = torch.sigmoid(model(X_test))
 
-    print(f"\nTrain Accuracy: {(train_preds == y_train).float().mean():.4f}")
-    print(f"Test Accuracy:  {(test_preds == y_test).float().mean():.4f}")
+    train_preds = (train_probs >= 0.5).float()
+    test_preds  = (test_probs >= 0.5).float()
+
+    train_auc = roc_auc_score(y_train.numpy(), train_probs.numpy())
+    test_auc  = roc_auc_score(y_test.numpy(), test_probs.numpy())
+
+    print(f"\nTrain Accuracy: {(train_preds == y_train).float().mean():.4f} | Train ROC-AUC: {train_auc:.4f}")
+    print(f"Test Accuracy:  {(test_preds == y_test).float().mean():.4f} | Test ROC-AUC:  {test_auc:.4f}")
 
 total_params = sum(p.numel() for p in model.parameters())
 print(f"Total parameters: {total_params}")
