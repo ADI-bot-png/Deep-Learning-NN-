@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -30,7 +31,7 @@ class MLPdeep(nn.Module):
         self.layer2  = nn.Linear(hidden_size, hidden_size)
         self.layer3  = nn.Linear(hidden_size, hidden_size)
         self.relu    = nn.ReLU()
-        self.dropout = nn.Dropout(p=0.2)  
+        self.dropout = nn.Dropout(p=0.2)
         self.output  = nn.Linear(hidden_size, 1)
 
     def forward(self, x):
@@ -46,7 +47,7 @@ criterion = nn.BCEWithLogitsLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=0.018)
 
 for epoch in range(200):
-    model.train()                          
+    model.train()
     logits = model(X_train)
     loss = criterion(logits, y_train)
 
@@ -58,13 +59,19 @@ for epoch in range(200):
         print(f"Epoch {epoch+1:3d} | Loss: {loss.item():.4f}")
 
 
-model.eval()                              
+model.eval()
 with torch.no_grad():
-    train_preds = (torch.sigmoid(model(X_train)) >= 0.5).float()
-    test_preds  = (torch.sigmoid(model(X_test)) >= 0.5).float()
+    train_probs = torch.sigmoid(model(X_train))
+    test_probs  = torch.sigmoid(model(X_test))
 
-    print(f"\nTrain Accuracy: {(train_preds == y_train).float().mean():.4f}")
-    print(f"Test Accuracy:  {(test_preds == y_test).float().mean():.4f}")
+    train_preds = (train_probs >= 0.5).float()
+    test_preds  = (test_probs >= 0.5).float()
+
+    train_auc = roc_auc_score(y_train.numpy(), train_probs.numpy())
+    test_auc  = roc_auc_score(y_test.numpy(), test_probs.numpy())
+
+    print(f"\nTrain Accuracy: {(train_preds == y_train).float().mean():.4f} | Train ROC-AUC: {train_auc:.4f}")
+    print(f"Test Accuracy:  {(test_preds == y_test).float().mean():.4f} | Test ROC-AUC:  {test_auc:.4f}")
 
 total_params = sum(p.numel() for p in model.parameters())
 print(f"Total parameters: {total_params}")
